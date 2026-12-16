@@ -41,6 +41,10 @@ Chromium 159（ヘッドレス、ANGLE Metal）、1920×1080、2画面比較、C
 
 「1フレームのCPU」はJavaScriptの処理時間で、GPUの処理は含まない。
 
+## 公開環境
+
+GitHub Actions（Ubuntu、Chromium）で単体・結合・ブラウザテストが合格。公開先 https://kumi0708.github.io/rollback-netcode-lab/ では、`tests/e2e` のChromium分を実行して確認した。
+
 ## 未検証
 
 - インターネット越し、異なるNAT間、TURN経由のオンライン対戦。
@@ -49,4 +53,3 @@ Chromium 159（ヘッドレス、ANGLE Metal）、1920×1080、2画面比較、C
 - 実物のゲームパッド。
 - 音の聴感。
 - WebKitでのWebRTC対戦、異なるブラウザ同士の対戦。
-- GitHub Actionsと実際のGitHub Pages（同じサブパス構成のローカル配信では確認済み）。

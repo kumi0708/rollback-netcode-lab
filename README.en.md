@@ -2,6 +2,8 @@
 
 [日本語](README.md)
 
+**▶ Play: https://kumi0708.github.io/rollback-netcode-lab/**
+
 A late input rewrites the past. This browser arena shooter lets you watch that happen and feel it in your hands.
 The same match runs on two netcodes at once: **Delay** (wait until every input arrives) and **Rollback** (predict, then correct). You add latency, jitter and packet loss and compare.
 

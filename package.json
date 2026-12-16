@@ -1,0 +1,40 @@
+{
+  "name": "rollback-netcode-lab",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "ROLLBACK ARENA — 通信遅延・入力予測・ロールバックを目で見て比較できるブラウザ対戦アクション",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build && cp THIRD_PARTY_NOTICES.md dist/THIRD_PARTY_NOTICES.txt",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "playwright test",
+    "make:replays": "node scripts/make-replays.mjs",
+    "build:wasm": "bash native/gekkonet-wasm/build.sh"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@fontsource/dotgothic16": "^5.3.2",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

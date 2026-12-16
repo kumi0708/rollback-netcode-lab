@@ -1,0 +1,91 @@
+# ROLLBACK ARENA — Rollback Netcode Lab
+
+[日本語](README.md)
+
+A late input rewrites the past. This browser arena shooter lets you watch that happen and feel it in your hands.
+The same match runs on two netcodes at once: **Delay** (wait until every input arrives) and **Rollback** (predict, then correct). You add latency, jitter and packet loss and compare.
+
+![A predicted hit is taken back when a late dodge arrives](docs/images/hit-to-miss.gif)
+
+On the right, Rollback first predicts a hit that leaves HP at 80. The opponent's dash input arrives 11 ticks late, so the game restores tick 62, recalculates, and HP returns to 100. On the left, Delay never guesses wrong, but it stops until the input arrives.
+
+| Compare | Battle |
+|---|---|
+| ![Compare](docs/images/compare.png) | ![Battle](docs/images/battle.png) |
+
+![Timeline and correction log](docs/images/timeline.png)
+
+## Try it in 30 seconds
+
+1. Choose the 30-second tour on the start screen. RTT goes from 0 to 300 ms and you feel the difference in your controls.
+2. Open Demos and watch HIT → MISS. Key moments slow down automatically.
+3. Open Compare and move the network sliders. Both screens get the same inputs and the same packet deliveries.
+4. Pause and press `,` or `.` to move one tick. Select a tick on the timeline to see its inputs, arrival time and state hash.
+
+## Controls
+
+| Action | Keyboard and mouse | Gamepad | Phone |
+|---|---|---|---|
+| Move | WASD / arrows | Left stick | Left circle |
+| Aim | Mouse | Right stick | Right circle |
+| Fire | Left click | RT / RB | Push the right circle far |
+| Dash | Space | A / LB | Dash button |
+| Shield | Right click / Shift | B / LT | Shield button |
+| Pause | Esc (local modes only) | — | Button |
+
+## How it works
+
+1. If the opponent's input has not arrived, **predict** that the last one continues.
+2. If the real input differs, **restore** the state at that tick.
+3. **Resimulate** up to the present with the right input, and take back or replay the effects.
+
+Delay never predicts, so it is never wrong, but your controls lag by the input buffer and the game stops when packets stop. Rollback does not remove latency either: past the prediction limit (12 ticks by default) it stalls too. The "Prediction limit" demo shows this.
+
+### Engine
+
+The Rollback side runs **unmodified** [GekkoNet](https://github.com/HeatXD/GekkoNet) C++ compiled to WebAssembly (commit `14cbd83`, 98 KB). Every pane shows the engine that is actually running. If WASM cannot load, a TypeScript implementation of the same interface takes over and is labelled `TypeScript fallback`. The Delay side is our own lockstep.
+
+The detailed documents are in Japanese: [architecture](docs/architecture.md), [WASM build](docs/gekkonet-wasm-poc.md), [implementation notes](docs/implementation-notes.md), [verification](docs/verification.md).
+
+### Correctness
+
+Game state is a fixed-length integer array, hashed every tick. In local experiments, a reference simulation that knows every input runs alongside, and every confirmed tick is checked against it. The tests cover RTT 0–500 ms, up to 20% loss, duplication and reordering, on both engines and both peers.
+
+Measured on an Apple M2 Mac with Chromium 159, at RTT 300 ms, ±60 ms, 10% loss, two panes at 1920×1080: median frame interval 16.7 ms, p99 16.8 ms, and about 40 µs per rollback on average.
+
+## Online play
+
+Browsers connect directly over WebRTC, with no game server.
+
+1. The host creates a room and sends the code to the other player.
+2. The guest joins, pastes it, and sends back the reply code.
+3. The host pastes the reply and the match starts.
+
+- The code contains your IP address. Give it only to your opponent.
+- A public STUN server (`stun.l.google.com`) is used by default. Leave it empty to connect within a LAN only.
+- Some NATs need a TURN server. You can enter your own; it is never stored.
+- Automated tests only cover **two browsers on one machine**. Play over the internet and through TURN is untested.
+- Compare, Demos, CPU battles and Replay need no opponent.
+
+## Development
+
+Requires Node.js 22 or later. The WASM binary is included, so Emscripten is not needed.
+
+```bash
+npm ci
+npm run dev
+```
+
+| Command | What it does |
+|---|---|
+| `npm test` | Unit and integration tests |
+| `npm run build` | Type check and production build into `dist/` |
+| `npm run e2e` | Browser tests against the build served under `/rollback-netcode-lab/`. First run `npm run build` and `npx playwright install chromium webkit` |
+| `npm run make:replays` | Regenerate the bundled replays |
+| `npm run build:wasm` | Rebuild GekkoNet (Emscripten 7.0.5) |
+
+For GitHub Pages, set Settings → Pages → Source to "GitHub Actions", then push to `main`. Asset paths are relative, so the repository name does not matter.
+
+## License
+
+Code is [MIT](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party software and fonts. All artwork, sound effects and music are generated by code in this repository.
